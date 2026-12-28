@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Guide Bangladesh</title>
+<style>
+:root{--green:#0b5d4e;--sun:#f2a33a;--bg:#eef6f4;--ink:#11312b}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:#fff;padding:56px 18px;text-align:center}
+h1{font:700 2.6rem/1.2 Georgia,serif}
+header a{color:#fff;margin:0 10px}
+main{max-width:1100px;margin:auto;padding:18px}
+button,input,select{font:inherit;padding:7px 14px;border:1px solid #9cc4bb;border-radius:20px;background:#fff;color:var(--ink)}
+button{cursor:pointer}
+button.active{background:var(--green);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+article{background:#fff;border-radius:14px;overflow:hidden}
+.pic{height:130px;display:grid;place-items:center;font-size:4rem}
+.body{padding:12px}
+#budget{background:#fff;border-top:6px solid var(--sun);border-radius:14px;padding:20px;margin:36px auto;max-width:520px}
+#budget label{display:grid;margin-top:10px}
+#total{font-size:1.4rem;font-weight:700;margin-top:14px}
+footer{text-align:center;padding:20px}
+section{margin-bottom:36px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.cards>div,.cards label,details{background:#fff;border-radius:12px;padding:14px}
+details{margin-top:10px}
+dialog{margin:auto;width:min(520px,92vw);border:0;border-radius:14px;padding:24px;color:var(--ink)}
+dialog p{margin:10px 0}
+dialog::backdrop{background:#0008}
+.pic{position:relative;overflow:hidden;height:170px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic:empty{display:none}
+article{box-shadow:0 4px 14px #0b5d4e22}
+</style></head><body>
+<header><h1>Travel Guide Bangladesh</h1><p>Find your next trip and plan the cost.</p><a href="#places">Places</a><a href="#budget">Budget</a><a href="#seasons">Seasons</a><a href="#pack">Checklist</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></header>
+<main>
+<section id="places">
+<div class="bar" id="filters"></div>
+<div class="bar"><input id="search" type="search" placeholder="Search place or district" aria-label="Search"></div>
+<div id="grid"></div>
+</section>
+<section id="budget"><h2>Budget calculator</h2>
+<label>Place <select id="place"></select></label>
+<label>People <input id="people" type="number" min="1" value="2"></label>
+<label>Days <input id="days" type="number" min="1" value="3"></label>
+<label>Hotel per room per night (Tk) <input id="hotel" type="number" min="0" value="2000"></label>
+<label>Food per person per day (Tk) <input id="food" type="number" min="0" value="600"></label>
+<label>Transport per person, round trip (Tk) <input id="transport" type="number" min="0" value="2000"></label>
+<p id="total" role="status"></p><p id="detail"></p>
+</section>
+<section id="seasons"><h2>When to go</h2><div class="cards">
+<div><h3>Winter</h3><p>Dry and cool. Good for beaches, hills and historic sites.</p></div>
+<div><h3>Monsoon</h3><p>Haors, waterfalls and the swamp forest are full. Watch for floods and landslides.</p></div>
+<div><h3>Summer</h3><p>Hot and humid. Travel early and carry water.</p></div></div></section>
+<section id="pack"><h2>Packing checklist</h2><div class="cards">
+<label><input type="checkbox"> National ID or student ID</label><label><input type="checkbox"> Phone charger and power bank</label><label><input type="checkbox"> Basic medicine</label><label><input type="checkbox"> Comfortable shoes</label><label><input type="checkbox"> Umbrella or raincoat</label><label><input type="checkbox"> Cash</label></div></section>
+<section id="faq"><h2>Common questions</h2>
+<details><summary>How can students save money?</summary><p>Travel in a group, share rooms and book transport early.</p></details>
+<details><summary>Is it safe to swim in the sea?</summary><p>Follow the flags and lifeguards, and stay out during rough tides.</p></details>
+<details><summary>What should I respect locally?</summary><p>Ask before photographing people and take your litter back.</p></details></section>
+<section id="contact"><h2>Contact us</h2><form id="form" class="cards"><input required placeholder="Your name" aria-label="Your name"><input type="email" required placeholder="Email" aria-label="Email"><input required placeholder="Message" aria-label="Message"><button>Send</button></form><p id="sent" role="status"></p></section>
+</main>
+<dialog id="modal"><div id="modalText"></div><button data-close="1">Close</button></dialog>
+<footer>Class project. Photos: Wikipedia and Wikimedia Commons contributors. Costs are your own estimates, so check current prices and travel rules before a trip.</footer>
+<script>
+const places = [["Cox's Bazar", "Cox's Bazar", "Sea"], ["Saint Martin's Island", "Cox's Bazar", "Sea"], ["Inani Beach", "Cox's Bazar", "Sea"], ["Himchari", "Cox's Bazar", "Sea"], ["Kuakata", "Patuakhali", "Sea"], ["Patenga", "Chattogram", "Sea"], ["Parki Beach", "Chattogram", "Sea"], ["Guliakhali", "Chattogram", "Sea"], ["Sonadia Island", "Cox's Bazar", "Sea"], ["Nijhum Dwip", "Noakhali", "Sea"], ["Sajek Valley", "Rangamati", "Hill"], ["Nilgiri", "Bandarban", "Hill"], ["Nilachal", "Bandarban", "Hill"], ["Boga Lake", "Bandarban", "Hill"], ["Keokradong", "Bandarban", "Hill"], ["Chimbuk Hill", "Bandarban", "Hill"], ["Alutila Cave", "Khagrachari", "Hill"], ["Kaptai", "Rangamati", "Hill"], ["Chandranath Hill", "Chattogram", "Hill"], ["Thanchi", "Bandarban", "Hill"], ["Ratargul Swamp Forest", "Sylhet", "Nature"], ["Jaflong", "Sylhet", "Nature"], ["Bichanakandi", "Sylhet", "Nature"], ["Lalakhal", "Sylhet", "Nature"], ["Sreemangal", "Moulvibazar", "Nature"], ["Lawachara Forest", "Moulvibazar", "Nature"], ["Madhabkunda Waterfall", "Moulvibazar", "Nature"], ["Tanguar Haor", "Sunamganj", "Nature"], ["Sundarbans", "Khulna", "Nature"], ["Birishiri", "Netrokona", "Nature"], ["Lalbagh Fort", "Dhaka", "History"], ["Ahsan Manzil", "Dhaka", "History"], ["Panam City", "Narayanganj", "History"], ["Sixty Dome Mosque", "Bagerhat", "History"], ["Paharpur Vihara", "Naogaon", "History"], ["Mahasthangarh", "Bogura", "History"], ["Kantajew Temple", "Dinajpur", "History"], ["Mainamati", "Cumilla", "History"], ["Puthia Temples", "Rajshahi", "History"], ["Tajhat Palace", "Rangpur", "History"]].map((p, id) => ({id, name: p[0], district: p[1], type: p[2]}));
+const info = [["Very long sandy sea beach", "Bus, train or flight to Cox's Bazar", "w"], ["Coral island in the Bay of Bengal", "Ship in season; check the current rules", "w"], ["Calm beach with stones", "Local vehicle from Cox's Bazar", "w"], ["Hills beside the sea", "Short ride from Cox's Bazar", "w"], ["Beach known for sunrise and sunset", "Bus or launch route via Patuakhali or Barishal", "w"], ["City beach near the port", "Local transport from Chattogram city", "w"], ["Beach lined with tamarisk trees", "Local transport from Chattogram city", "w"], ["Green beach with winding channels", "Go to Sitakunda, then local vehicle", "m"], ["Quiet island with red crabs", "Boat from Cox's Bazar area", "w"], ["Island known for deer and forest", "Go to Noakhali, then boat from Hatiya side", "w"], ["Valley famous for clouds", "Bus to Khagrachari, then jeep", "h"], ["Hilltop viewpoint", "Bus to Bandarban, then jeep", "h"], ["Viewpoint close to Bandarban town", "Short ride from Bandarban town", "h"], ["Mountain lake", "Via Bandarban and Ruma with a guide", "w"], ["Popular high peak for trekking", "Via Bandarban and Ruma with a guide", "w"], ["Hill on the road to Thanchi", "Jeep from Bandarban town", "h"], ["Dark natural cave", "Local vehicle from Khagrachari", "w"], ["Lake surrounded by hills", "Bus to Kaptai via Chattogram", "h"], ["Hill with a temple on top", "Go to Sitakunda, then walk up", "w"], ["River town deep in the hills", "Jeep from Bandarban town", "w"], ["Freshwater swamp forest", "Go to Sylhet, then vehicle and boat", "m"], ["River with stones below the Meghalaya hills", "Local vehicle from Sylhet", "h"], ["Stream and stones near the border", "Go to Sylhet, then vehicle and boat", "m"], ["River with blue green water", "Local vehicle from Sylhet", "w"], ["Tea gardens and green hills", "Train or bus to Sreemangal", "h"], ["Rainforest with many birds", "Short ride from Sreemangal", "h"], ["Large waterfall", "Go to Kulaura or Moulvibazar, then road", "m"], ["Large wetland", "Bus to Sunamganj, then boat", "m"], ["World's well known mangrove forest", "Tour boat from Khulna or Mongla", "w"], ["Hills, river and white clay", "Bus or train to Netrokona side", "h"], ["Mughal fort in Old Dhaka", "Local transport in Dhaka", "w"], ["Pink palace by the Buriganga", "Local transport in Old Dhaka", "w"], ["Old merchant street in Sonargaon", "Bus to Sonargaon", "w"], ["Historic mosque of Khan Jahan's time", "Bus to Bagerhat", "w"], ["Ruins of a great Buddhist monastery", "Go to Naogaon, then local vehicle", "w"], ["Ancient city remains", "Bus to Bogura, then local vehicle", "w"], ["Terracotta temple", "Go to Dinajpur, then local vehicle", "w"], ["Buddhist archaeological sites", "Bus to Cumilla, then local vehicle", "w"], ["Group of old temples and palaces", "Go to Rajshahi, then local bus", "w"], ["Palace with a museum", "Bus or train to Rangpur", "w"]];
+const seasons = {w: 'November to February', h: 'October to February', m: 'June to September'};
+const look = {Sea: ["🏖️","#7cc6e8"], Hill: ["⛰️","#a8d18d"], Nature: ["🌿","#7fc8a9"], History: ["🏛️","#e8c48a"]};
+const $ = s => document.querySelector(s);
+let type = "All", saved = [];
+try { saved = JSON.parse(localStorage.getItem("trips")) || []; } catch (e) {}
+
+// Photos come from Wikipedia. To use your own, add a line here: "Place name": "image URL"
+const photos = {};
+const wiki = {"Saint Martin's Island":"St. Martin's Island","Himchari":"Himchari National Park","Guliakhali":"Guliakhali Sea Beach","Boga Lake":"Bagakain Lake","Chimbuk Hill":"Chimbuk Range","Alutila Cave":"Alutila","Kaptai":"Kaptai Lake","Chandranath Hill":"Chandranath Temple","Thanchi":"Thanchi Upazila","Ratargul Swamp Forest":"Ratargul Swamp Forest","Sreemangal":"Srimangal Upazila","Lawachara Forest":"Lawachara National Park","Madhabkunda Waterfall":"Madhabkunda waterfall","Birishiri":"Durgapur Upazila, Netrokona","Sixty Dome Mosque":"Sixty Dome Mosque","Paharpur Vihara":"Somapura Mahavihara","Kantajew Temple":"Kantajew Temple","Puthia Temples":"Puthia Temple Complex","Panam City":"Panam City"};
+const titleOf = p => wiki[p.name] || p.name;
+
+async function loadPhotos() {
+  const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&pilimit=50&titles=" +
+    encodeURIComponent(places.map(titleOf).join("|"));
+  try {
+    const q = (await (await fetch(url)).json()).query;
+    const moved = list => Object.fromEntries((list || []).map(x => [x.from, x.to]));
+    const fixed = moved(q.normalized), redirected = moved(q.redirects);
+    const found = Object.fromEntries(Object.values(q.pages).map(x => [x.title, x.thumbnail?.source]));
+    places.forEach(p => {
+      let t = titleOf(p);
+      t = fixed[t] || t;
+      t = redirected[t] || t;
+      if (!photos[p.name] && found[t]) photos[p.name] = found[t];
+    });
+    render();
+  } catch (e) {
+    console.log("Photos could not load", e);
+  }
+}
+const picture = p => photos[p.name]
+  ? `<img src="${photos[p.name]}" alt="${p.name.replace(/"/g, "")}" loading="lazy" onerror="this.remove()">` : "";
+
+function render() {
+  const q = $("#search").value.toLowerCase();
+  const list = places.filter(p =>
+    (type === "All" || (type === "Saved" ? saved.includes(p.id) : p.type === type)) &&
+    (p.name + " " + p.district).toLowerCase().includes(q));
+  $("#filters").innerHTML = ["All", ...Object.keys(look), "Saved"].map(t =>
+    `<button data-type="${t}" class="${t === type ? "active" : ""}">${t}</button>`).join("");
+  $("#grid").innerHTML = list.map(p => `<article>
+    <div class="pic" style="background:${look[p.type][1]}"><span>${look[p.type][0]}</span>${picture(p)}</div>
+    <div class="body"><h3>${p.name}</h3><p>${p.district} district</p>
+    <div class="bar"><button data-save="${p.id}" class="${saved.includes(p.id) ? "active" : ""}">${saved.includes(p.id) ? "Saved" : "Save"}</button>
+    <button data-more="${p.id}">Details</button><button data-plan="${p.id}">Plan trip</button></div></div></article>`).join("") || "<p>No places here. Try another filter or save a place first.</p>";
+}
+
+function calculate() {
+  const value = id => Math.max(0, Number($(id).value) || 0);
+  const people = Math.max(1, Math.floor(value("#people"))), days = Math.max(1, Math.floor(value("#days")));
+  const rooms = Math.ceil(people / 2), nights = days - 1;
+  const hotel = rooms * nights * value("#hotel");
+  const food = people * days * value("#food");
+  const transport = people * value("#transport");
+  const total = hotel + food + transport;
+  $("#total").textContent = `${$("#place").value}: Tk ${total.toLocaleString()} (Tk ${Math.round(total / people).toLocaleString()} per person)`;
+  $("#detail").textContent = `Hotel ${hotel.toLocaleString()} (${rooms} room, ${nights} night) + food ${food.toLocaleString()} + transport ${transport.toLocaleString()}`;
+}
+
+document.addEventListener("click", e => {
+  const d = e.target.dataset;
+  if (d.type) type = d.type;
+  else if (d.save) {
+    const id = Number(d.save);
+    saved = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id];
+    try { localStorage.setItem("trips", JSON.stringify(saved)); } catch (err) {}
+  } else if (d.plan) {
+    $("#place").value = places[d.plan].name;
+    calculate();
+    $("#budget").scrollIntoView();
+  } else if (d.more) {
+    const p = places[d.more], [desc, route, s] = info[p.id];
+    $("#modalText").innerHTML = `<div class="pic">${picture(p)}</div><h2>${p.name}</h2><p>${p.district} district</p><p>${desc}.</p>
+      <p><b>How to go:</b> ${route}.</p><p><b>Best time:</b> ${seasons[s]}.</p>
+      <p><b>Note:</b> ${p.type === "Hill" ? "Check current permits and local restrictions first." : "Check weather, transport and entry times first."}</p>`;
+    $("#modal").showModal();
+  } else if (d.close) $("#modal").close();
+  else return;
+  render();
+});
+$("#search").addEventListener("input", render);
+$("#budget").addEventListener("input", calculate);
+$("#place").innerHTML = places.map(p => `<option>${p.name}</option>`).join("");
+$("#form").addEventListener("submit", e => {
+  e.preventDefault();
+  $("#sent").textContent = "Thanks. This is a demo form, so nothing was sent.";
+  e.target.reset();
+});
+render();
+loadPhotos();
+calculate();
+</script></body></html>
